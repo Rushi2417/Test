@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Reptile Animation</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#05051a;
+}
+canvas{
+    display:block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let mouse = {
+    x: canvas.width/2,
+    y: canvas.height/2
+};
+
+window.addEventListener("mousemove", e=>{
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+});
+
+const points = [];
+
+for(let i=0;i<80;i++){
+    points.push({
+        x: mouse.x,
+        y: mouse.y
+    });
+}
+
+function animate(){
+
+    ctx.fillStyle = "rgba(5,5,26,0.15)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    points[0].x += (mouse.x - points[0].x)*0.25;
+    points[0].y += (mouse.y - points[0].y)*0.25;
+
+    for(let i=1;i<points.length;i++){
+        points[i].x += (points[i-1].x - points[i].x)*0.35;
+        points[i].y += (points[i-1].y - points[i].y)*0.35;
+    }
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
+
+    for(let i=0;i<points.length-1;i++){
+
+        ctx.beginPath();
+        ctx.moveTo(points[i].x, points[i].y);
+        ctx.lineTo(points[i+1].x, points[i+1].y);
+        ctx.stroke();
+
+        let angle = Math.atan2(
+            points[i+1].y - points[i].y,
+            points[i+1].x - points[i].x
+        );
+
+        let len = 10;
+
+        ctx.beginPath();
+        ctx.moveTo(points[i].x, points[i].y);
+
+        ctx.lineTo(
+            points[i].x + Math.cos(angle + Math.PI/2)*len,
+            points[i].y + Math.sin(angle + Math.PI/2)*len
+        );
+
+        ctx.moveTo(points[i].x, points[i].y);
+
+        ctx.lineTo(
+            points[i].x + Math.cos(angle - Math.PI/2)*len,
+            points[i].y + Math.sin(angle - Math.PI/2)*len
+        );
+
+        ctx.stroke();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+});
+</script>
+
+</body>
+</html>
